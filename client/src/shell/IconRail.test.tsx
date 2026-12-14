@@ -9,7 +9,7 @@ const translations: Record<string, string> = {
   switchLanguage: "العربية",
   logout: "Logout",
   "portals.admin": "Admin & Owners Dashboard",
-  "portals.sila_operations": "Sila Operations Command",
+  "portals.sila_operations": "Operations",
   "portals.company": "Sila Organizing Company",
   "portals.client": "Client Portal"
 };
@@ -67,7 +67,7 @@ describe("IconRail collapsible desktop sidebar", () => {
     expect(html).toContain('aria-expanded="true"');
     expect(html).toContain(`aria-controls="${PORTAL_RAIL_LIST_ID}"`);
     expect(html).toContain('aria-label="Collapse sidebar"');
-    expect(html).toContain("Sila Operations Command");
+    expect(html).toContain("Operations");
     expect(html).toContain("Admin &amp; Owners Dashboard");
   });
 
@@ -91,8 +91,8 @@ describe("IconRail collapsible desktop sidebar", () => {
     // Every portal icon gets both title and aria-label when collapsed, plus inline-end tooltip
     expect(html).toContain('title="Admin &amp; Owners Dashboard — Owners"');
     expect(html).toContain('aria-label="Admin &amp; Owners Dashboard — Owners"');
-    expect(html).toContain('title="Sila Operations Command — Operations"');
-    expect(html).toContain('aria-label="Sila Operations Command — Operations"');
+    expect(html).toContain('title="Operations — Logistics"');
+    expect(html).toContain('aria-label="Operations — Logistics"');
     expect(html).toContain('title="Client Portal — Client"');
     expect(html).toContain("start-full");
   });
@@ -116,7 +116,7 @@ describe("IconRail collapsible desktop sidebar", () => {
     expect(html).toContain('aria-label="توسيع القائمة الجانبية"');
     expect(html).toContain('title="توسيع القائمة الجانبية"');
     expect(html).toContain("الملاك");
-    expect(html).toContain("العمليات");
+    expect(html).toContain("اللوجستيات");
   });
 });
 

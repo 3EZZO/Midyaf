@@ -174,12 +174,8 @@ export function SilaOperationsDashboard({
   return (
     <div className="space-y-6">
       <PortalHero
-        badge={isArabic ? "صلة" : "Sila"}
-        title={
-          isArabic
-            ? "منصة عمليات صلة (لوجستيات وفعاليات)"
-            : "Sila Operations Command (Logistics & Events Unified)"
-        }
+        badge={isArabic ? "لوجستيات وفعاليات" : "Logistics & Events"}
+        title={isArabic ? "عمليات" : "Operations"}
         body={
           isArabic
             ? "تتبع الأسطول، تفويض المهام، إدارة العقود، والتواصل مع العميل في لوحة واحدة."
@@ -352,7 +348,7 @@ export function SilaOperationsDashboard({
           title={
             isArabic
               ? "الإدخال: تجهيز فعالية جديدة"
-              : "Sila Intake: set up a new event"
+              : "Intake: set up a new event"
           }
           action={
             <Button

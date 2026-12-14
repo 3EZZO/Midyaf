@@ -220,6 +220,18 @@ describe("Sila Intake", () => {
     });
   }
 
+  it("displays Operations / عمليات as the dashboard title without Sila branding", () => {
+    const enHtml = renderSila({ isArabic: false });
+    expect(enHtml).toContain("Operations");
+    expect(enHtml).toContain("Intake: set up a new event");
+    expect(enHtml).not.toContain("Sila Operations");
+    expect(enHtml).not.toContain("Sila Intake");
+
+    const arHtml = renderSila({ isArabic: true });
+    expect(arHtml).toContain("عمليات");
+    expect(arHtml).not.toContain("عمليات صلة");
+  });
+
   it("works for an organization without events and in Arabic", () => {
     const html = renderSila({ isArabic: true });
     expect(html).toContain('data-organizer-workspace="LOGISTICS_MANAGER"');

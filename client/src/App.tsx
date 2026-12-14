@@ -467,7 +467,7 @@ export function App() {
       isArabic ? "غرفة العمليات تتطلب دور المالك أو العمليات" : "War Room requires Owner or Ops role",
       isArabic
         ? "استخدم مبدّل أدوار العرض للانتقال إلى المالك أو العمليات أولاً."
-        : "Switch to Midyaf Owner or Sila Operations in the demo switcher first."
+        : "Switch to Midyaf Owner or Operations in the demo switcher first."
     );
   };
 
