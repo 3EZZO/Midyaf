@@ -66,13 +66,13 @@ export const COMMAND_ITEMS: CommandItem[] = [
   },
   {
     id: "portal-logistics-mgr",
-    titleEn: "Sila Operations Command",
-    titleAr: "لوحة عمليات صلة (لوجستيات وفعاليات)",
+    titleEn: "Operations",
+    titleAr: "عمليات",
     category: "portal",
     portalTarget: "sila_operations",
     icon: Briefcase,
-    keywordsEn: ["operations", "sila", "logistics", "events"],
-    keywordsAr: ["عمليات", "صلة", "لوجستيات", "فعاليات"]
+    keywordsEn: ["operations", "logistics", "events"],
+    keywordsAr: ["عمليات", "لوجستيات", "فعاليات"]
   },
   {
     id: "portal-company",

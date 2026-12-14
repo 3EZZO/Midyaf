@@ -28,7 +28,7 @@ export const portalIcons: Record<PortalKey, LucideIcon> = {
 /** Short category shown under each portal label. */
 export const portalCategory: Record<PortalKey, { en: string; ar: string }> = {
   admin: { en: "Owners", ar: "الملاك" },
-  sila_operations: { en: "Operations", ar: "العمليات" },
+  sila_operations: { en: "Logistics", ar: "اللوجستيات" },
   company: { en: "Organizer", ar: "المنظمة" },
   client: { en: "Client", ar: "العميل" },
   guest: { en: "Ground", ar: "الميدان" },
@@ -43,7 +43,7 @@ export const portalShortLabel: Record<PortalKey, { en: string; ar: string }> = {
   admin: { en: "Admin", ar: "الملاك" },
   company: { en: "Organizer", ar: "المنظمة" },
   client: { en: "Client", ar: "العميل" },
-  sila_operations: { en: "Ops", ar: "العمليات" },
+  sila_operations: { en: "Operations", ar: "عمليات" },
   guest: { en: "Guest", ar: "الضيف" },
   captain: { en: "Captain", ar: "الكابتن" },
   coordinator: { en: "Field", ar: "المنسق" },
@@ -71,8 +71,8 @@ export const portalMeta: Record<PortalKey, { titleEn: string; titleAr: string; d
     descAr: "بوابة العميل المستفيد: استعراض التقارير، تعديلات الجداول، التواصل المباشر مع مدير العمليات ومؤشرات الأداء"
   },
   sila_operations: {
-    titleEn: "Sila Operations Command",
-    titleAr: "لوحة عمليات صلة (لوجستيات وفعاليات)",
+    titleEn: "Operations",
+    titleAr: "عمليات",
     descEn: "Unified operations command: view reports, activities, contracts & relay tasks",
     descAr: "قيادة العمليات الموحدة: متابعة التقارير، الأنشطة، العقود، وتفويض المهام"
   },
