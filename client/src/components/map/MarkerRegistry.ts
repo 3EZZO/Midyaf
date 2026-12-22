@@ -144,6 +144,13 @@ export class MarkerRegistry {
     }
   }
 
+  /** Dim out-of-scope markers on the tactical map rather than hiding them (P6). */
+  setDimmed(dimmedIds: ReadonlySet<string>) {
+    for (const [key, entry] of this.entries) {
+      entry.marker.getElement()?.classList.toggle("is-dimmed", dimmedIds.has(key));
+    }
+  }
+
   telemetry(id: string): MarkerTelemetry | undefined {
     const entry = this.entries.get(id);
     if (!entry) return undefined;

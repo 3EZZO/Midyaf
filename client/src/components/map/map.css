@@ -290,6 +290,28 @@
   color: rgb(var(--gold-500));
 }
 
+.leaflet-marker-icon.is-dimmed {
+  opacity: 0.28 !important;
+  transition: opacity 200ms ease;
+}
+
+/* Container-query tiered War Room compact bezel (keeps 40px single row across 1280/1440/1920). */
+.warroom-map-bezel {
+  container-type: inline-size;
+}
+
+@container (max-width: 859px) {
+  .warroom-map-bezel .warroom-bezel-status {
+    display: none;
+  }
+}
+
+@container (max-width: 680px) {
+  .warroom-map-bezel .warroom-bezel-label {
+    display: none;
+  }
+}
+
 /* Venue */
 .map-marker--venue .map-marker__body {
   width: 34px;
