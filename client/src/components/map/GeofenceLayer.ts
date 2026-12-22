@@ -17,6 +17,7 @@ export class GeofenceLayer {
   private readonly layer = L.layerGroup();
   private readonly rings = new Map<string, L.Circle>();
   private readonly centers = new Map<string, LatLngTuple>();
+  private highlighted: { siteRef: string; ring: GeofenceRingType } | null = null;
   private isArabic: boolean;
 
   constructor(
@@ -80,6 +81,29 @@ export class GeofenceLayer {
     void (el as unknown as HTMLElement).getBoundingClientRect();
     el.classList.add(PULSE_CLASS);
     el.addEventListener("animationend", () => el.classList.remove(PULSE_CLASS), { once: true });
+  }
+
+  /** Durable highlight on one ring (distinct from transient pulseRing). */
+  highlightRing(siteRef: string | null, ring: GeofenceRingType | null) {
+    this.highlighted = siteRef && ring ? { siteRef, ring } : null;
+    for (const site of CONCENTRIC_GEOFENCES) {
+      for (const r of site.rings) {
+        const circle = this.rings.get(ringKey(site.code, r.ring));
+        if (!circle) continue;
+        const meta = GEOFENCE_RING_META[r.ring];
+        const isTarget =
+          this.highlighted !== null &&
+          (site.code === this.highlighted.siteRef || site.id === this.highlighted.siteRef) &&
+          r.ring === this.highlighted.ring;
+        const dimmed = this.highlighted !== null && !isTarget;
+        circle.setStyle({
+          weight: isTarget ? meta.weight + 2 : meta.weight,
+          opacity: dimmed ? 0.25 : 1,
+          fillOpacity: isTarget ? Math.min(0.32, meta.fillOpacity + 0.14) : dimmed ? 0.01 : meta.fillOpacity
+        });
+        if (isTarget) circle.bringToFront();
+      }
+    }
   }
 
   siteCenter(siteRef: string): LatLngTuple | undefined {

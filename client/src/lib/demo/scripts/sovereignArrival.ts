@@ -286,7 +286,7 @@ const act2: Act = {
     },
     {
       at: 64000,
-      cmd: { type: "highlight", panelId: "occupancy", durationMs: 4000 }
+      cmd: { type: "highlight", panelId: "convoyRoster", durationMs: 4000 }
     },
     {
       at: 66000,
@@ -678,7 +678,7 @@ const act5: Act = {
       at: 22000,
       cmd: { type: "task.setStatus", task: "airport", status: "COMPLETED" }
     },
-    { at: 22000, cmd: { type: "highlight", panelId: "heartbeat" } },
+    { at: 22000, cmd: { type: "highlight", panelId: "missionLog" } },
     {
       at: 22200,
       cmd: {

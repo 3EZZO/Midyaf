@@ -139,7 +139,11 @@ const subscribeHistory = (fn: () => void) => {
 
 /** Recent events, newest first. Re-renders on every non-transient emit. */
 export function useLiveHistory(limit = 20): readonly LiveEvent[] {
-  useSyncExternalStore(subscribeHistory, () => historyVersion);
+  useSyncExternalStore(
+    subscribeHistory,
+    () => historyVersion,
+    () => historyVersion
+  );
   return history.slice(0, limit);
 }
 

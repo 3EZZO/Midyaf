@@ -19,6 +19,7 @@ export type MapController = {
   overview(): void;
   setCorridorState(code: CorridorCode, state: CorridorState): void;
   pulseRing(siteRef: string, ring: GeofenceRingType | "OUTSIDE"): void;
+  highlightRing(siteRef: string | null, ring: GeofenceRingType | null): void;
   pulseConvoy(driverId: string): void;
   invalidateSize(): void;
   readonly map: L.Map;
@@ -87,6 +88,9 @@ export function createMapController({
     },
     pulseRing(siteRef, ring) {
       geofences.pulseRing(siteRef, ring);
+    },
+    highlightRing(siteRef, ring) {
+      geofences.highlightRing(siteRef, ring);
     },
     pulseConvoy(driverId) {
       markers.pulse(driverId);
