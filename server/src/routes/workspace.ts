@@ -26,6 +26,7 @@ import workspaceEventsRouter from "./workspaceEvents.js";
 import workspaceGuestsRouter from "./workspaceGuests.js";
 import workspaceDispatchRouter from "./workspaceDispatch.js";
 import workspaceTelemetryRouter from "./workspaceTelemetry.js";
+import companyScheduleRouter from "./companySchedule.js";
 
 /**
  * FULL-OVERHAUL-M2 workspace API, mounted at /api/workspace and /workspace.
@@ -342,5 +343,6 @@ router.use(workspaceEventsRouter);
 router.use(workspaceGuestsRouter);
 router.use(workspaceDispatchRouter);
 router.use(workspaceTelemetryRouter);
+router.use(companyScheduleRouter);
 
 export default router;

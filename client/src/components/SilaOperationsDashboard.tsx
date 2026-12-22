@@ -1,3 +1,4 @@
+import { OperationsCompanyFeed } from "./OperationsCompanyFeed";
 import { OperationalEventEntry } from "./EventRadar";
 import { NEW_EVENT_LABEL_AR, NEW_EVENT_LABEL_EN, OrganizerWorkspace, newEventLabel, useNewEventRequest } from "./OrganizerWorkspace";
 import { SupplierSubmissions } from "./SupplierSubmissions";
@@ -11,7 +12,6 @@ import {
   Layers,
   Mail,
   Map,
-  MessageSquare,
   Plus,
   TrendingUp
 } from "lucide-react";
@@ -374,7 +374,7 @@ export function SilaOperationsDashboard({
         >
           <IntakeHowTo isArabic={isArabic} />
         </Section>
-        <OrganizerWorkspace session={session} isArabic={isArabic} newEventRequest={newEventShortcut.newEventRequest} onNewEventRequestTaken={newEventShortcut.acknowledgeNewEventRequest} />
+        <OrganizerWorkspace session={session} isArabic={isArabic} isDemoMode={isDemoMode} newEventRequest={newEventShortcut.newEventRequest} onNewEventRequestTaken={newEventShortcut.acknowledgeNewEventRequest} />
         {intakes.length > 0 ? (
           <details className="rounded-lg border border-hairline p-4">
             <summary className="cursor-pointer text-sm font-semibold text-ink">
@@ -478,6 +478,7 @@ export function SilaOperationsDashboard({
           title={isArabic ? "مهام الفعالية والإسناد" : "Event Tasks & Assignments"}
           eyebrow={event?.name}
         >
+          <OperationsCompanyFeed mode="tasks" session={session} isArabic={isArabic} isDemoMode={isDemoMode} />
           <EventTaskList
             cards={taskCards}
             isArabic={isArabic}
@@ -595,8 +596,8 @@ export function SilaOperationsDashboard({
               </dl>
             </Surface>
 
-            <Surface padding="sm" className="flex flex-col justify-center">
-              <ClientMessagesEmpty isArabic={isArabic} />
+            <Surface padding="sm" className="flex flex-col">
+              <OperationsCompanyFeed mode="messages" session={session} isArabic={isArabic} isDemoMode={isDemoMode} />
             </Surface>
           </div>
         </Section>
@@ -858,17 +859,3 @@ export function EventTaskList({
 }
 
 /** No client messaging is connected; say so instead of showing sample chat. */
-export function ClientMessagesEmpty({ isArabic }: { isArabic: boolean }) {
-  return (
-    <EmptyState
-      compact
-      icon={<MessageSquare className="size-4" aria-hidden />}
-      title={isArabic ? "لا توجد رسائل من العميل" : "No client messages"}
-      description={
-        isArabic
-          ? "مراسلة العميل غير مفعّلة في هذه المساحة."
-          : "Client messaging is not connected in this workspace."
-      }
-    />
-  );
-}

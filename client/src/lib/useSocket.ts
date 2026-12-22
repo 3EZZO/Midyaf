@@ -32,7 +32,8 @@ export type ServerEvents = {
   };
   "driver:telemetry_stream": unknown;
   "rider:update": unknown;
-  "task:status_change": { taskId: string; status: TaskStatus };
+  "task:status_change": { taskId: string; status: TaskStatus; eventId?: string };
+  "message:new": { conversationId?: string; eventId?: string; taskId?: string };
   "task:assigned": Task;
   "guest:arrived": { guestId: string; guestName?: string };
   "alert:delay": { taskId: string };
@@ -53,6 +54,7 @@ const EVENT_NAMES: ServerEventName[] = [
   "driver:telemetry_stream",
   "rider:update",
   "task:status_change",
+  "message:new",
   "task:assigned",
   "guest:arrived",
   "alert:delay",

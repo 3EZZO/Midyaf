@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Session } from "@shared/domain";
 import type { WorkspaceEventDto } from "@shared/overhaul";
@@ -12,25 +13,30 @@ import type { PortalProps } from "../types";
  */
 
 const state = vi.hoisted(() => ({ language: "en", events: {} as unknown, paths: [] as Array<string | null> }));
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react")>();
+  return { ...actual, useState: vi.fn(actual.useState) };
+});
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: state.language } })
 }));
 vi.mock("../../lib/workspaceApi", () => ({
   useWorkspaceResource: (_token: string, path: string | null) => {
     state.paths.push(path);
-    return path === "/events" ? state.events : {};
+    return path === "/events" ? state.events : path?.endsWith("/schedule-tasks") ? {data:{tasks:[],messages:[],updates:[],canEdit:true,canCreateTask:true,canSendUpdate:true}} : {};
   },
   workspaceRequest: vi.fn()
 }));
 vi.mock("../../components/OrganizerWorkspace", async () => ({
   ...(await vi.importActual<typeof import("../../components/OrganizerWorkspace")>("../../components/OrganizerWorkspace")),
-  OrganizerWorkspace: (props: { session?: Session | null; isArabic: boolean; newEventRequest?: number; onNewEventRequestTaken?: (id: number) => void; showNewEventButton?: boolean }) => (
+  OrganizerWorkspace: (props: { session?: Session | null; isArabic: boolean; newEventRequest?: number; onNewEventRequestTaken?: (id: number) => void; showNewEventButton?: boolean; onSelectedEventChange?: (eventId: string | null) => void }) => (
     <div
       data-organizer-workspace={props.session?.user.role ?? "none"}
       data-arabic={String(props.isArabic)}
       data-new-event-request={String(props.newEventRequest ?? 0)}
       data-new-event-ack={typeof props.onNewEventRequestTaken}
       data-own-button={String(props.showNewEventButton ?? true)}
+      data-selected-event-change={typeof props.onSelectedEventChange}
     />
   )
 }));
@@ -48,9 +54,9 @@ const session = (role: Session["user"]["role"]) =>
 const event = (over: Partial<WorkspaceEventDto>) =>
   ({ id: "e", organizationId: "o", name: "Synthetic event", operationalStatus: "PLANNING", planApproved: false, vipGuestCount: 0, regularGuestCount: 0, ...over }) as WorkspaceEventDto;
 
-const render = (role: Session["user"]["role"] | null = "COMPANY_ORGANIZER") =>
+const render = (role: Session["user"]["role"] | null = "COMPANY_ORGANIZER", isDemoMode = false) =>
   renderToStaticMarkup(
-    <CompanyDashboard {...({ data: {}, isDemoMode: false, session: role ? session(role) : undefined } as unknown as PortalProps)} />
+    <CompanyDashboard {...({ data: {}, isDemoMode, session: role ? session(role) : undefined } as unknown as PortalProps)} />
   );
 
 const shortcut = (html: string) =>
@@ -76,6 +82,7 @@ describe("CompanyDashboard hero and new event / activity action", () => {
     // One-shot: the workspace acknowledges the request it takes.
     expect(html).toContain('data-new-event-ack="function"');
     expect(html).toContain('data-own-button="false"');
+    expect(html).toContain('data-selected-event-change="function"');
     expect(html.match(/data-organizer-workspace=/g)).toHaveLength(1);
     expect(html).not.toContain("<form");
   });
@@ -88,6 +95,38 @@ describe("CompanyDashboard hero and new event / activity action", () => {
     }
     state.language = "en";
     expect(render()).toContain("Open any event below to view or edit it.");
+  });
+
+  it("offers scheduling directly for a planning event before plan approval", () => {
+    state.events = {data:{events:[event({id:"planning",operationalStatus:"PLANNING"})]}};
+    const html = render();
+    expect(html).toContain("Add event/activity task to schedule");
+    expect(html).toContain("Messages &amp; updates to Logistics Manager");
+    expect(state.paths).toContain("/events/planning/schedule-tasks");
+  });
+
+  it("hides the dashboard schedule while the workspace has an open event", () => {
+    state.events = { data: { events: [event({ id: "planning" })] } };
+    expect(render()).toContain("data-company-schedule");
+    state.paths = [];
+
+    // Static rendering cannot run workspace effects. Simulate the parent
+    // state after the selection callback, keeping all other hooks real.
+    const stateHook = vi.mocked(useState);
+    stateHook.mockImplementationOnce(stateHook.getMockImplementation()!);
+    stateHook.mockReturnValueOnce(["planning", vi.fn()]);
+    const opened = render();
+    expect(opened).not.toContain("data-company-schedule");
+    expect(state.paths).not.toContain("/events/planning/schedule-tasks");
+
+    expect(render()).toContain("data-company-schedule");
+  });
+
+  it("shows the rehearsal notice before the events resource loads", () => {
+    const html = render("COMPANY_ORGANIZER", true);
+    expect(html).toContain("Rehearsal mode");
+    expect(html).toContain("company schedules and messages are read-only");
+    expect(state.paths.some(path => path?.endsWith("/schedule-tasks"))).toBe(false);
   });
 
   it("renders in Arabic right-to-left", () => {

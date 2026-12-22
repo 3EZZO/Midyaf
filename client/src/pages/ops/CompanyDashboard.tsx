@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Building2, CalendarClock, CheckCircle2, Plus, Radio, Users } from "lucide-react";
 import type { WorkspaceEventDto } from "@shared/overhaul";
 import { OrganizerWorkspace, newEventLabel, useNewEventRequest } from "../../components/OrganizerWorkspace";
+import { CompanyScheduleManager } from "../../components/CompanyScheduleManager";
 import { Button, KpiTile, Section, SkeletonKpiRow } from "../../components/ui";
 import { PortalHero } from "../../components/ui/PortalHero";
 import { categorizeEvents } from "../../lib/workspaceWorkflow";
@@ -58,10 +59,11 @@ export function CompanyEventSummary({ resource, isArabic: ar }: { resource: { da
  * a summary row from the same scoped events API. The hero action only asks
  * the workspace for its canonical form or its role explanation.
  */
-export function CompanyDashboard({ session }: PortalProps) {
+export function CompanyDashboard({ session, isDemoMode = false }: PortalProps) {
   const { i18n } = useTranslation();
   const ar = isArabicLanguage(i18n.language);
   const [revision, setRevision] = useState(0);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   // One-shot request scoped to this session: the workspace acknowledges it,
   // so a remount or a session/actor change never replays it.
   const newEventShortcut = useNewEventRequest(session?.accessToken);
@@ -83,6 +85,7 @@ export function CompanyDashboard({ session }: PortalProps) {
         <CompanyEventSummary resource={events} isArabic={ar} />
       </Section>
     ) : null}
-    <OrganizerWorkspace session={session} isArabic={ar} newEventRequest={newEventShortcut.newEventRequest} onNewEventRequestTaken={newEventShortcut.acknowledgeNewEventRequest} showNewEventButton={false} onEventsChanged={() => setRevision(n => n + 1)} />
+    {session && !selectedEventId && (events.data || isDemoMode) ? <CompanyScheduleManager token={session.accessToken} events={events.data?.events ?? []} isArabic={ar} isDemoMode={isDemoMode} /> : null}
+    <OrganizerWorkspace session={session} isArabic={ar} isDemoMode={isDemoMode} newEventRequest={newEventShortcut.newEventRequest} onNewEventRequestTaken={newEventShortcut.acknowledgeNewEventRequest} showNewEventButton={false} onEventsChanged={() => setRevision(n => n + 1)} onSelectedEventChange={setSelectedEventId} />
   </div>;
 }

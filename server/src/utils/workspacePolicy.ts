@@ -336,6 +336,7 @@ export type LockableTable =
   | "EventGuest"
   | "Trip"
   | "Task"
+  | "Conversation"
   | "Vehicle";
 
 /** Row lock for the rest of the transaction (schema from DATABASE_URL). */

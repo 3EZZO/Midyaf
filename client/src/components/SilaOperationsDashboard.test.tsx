@@ -30,10 +30,9 @@ vi.mock("./EventRadar", () => ({
 vi.mock("./AiPanel", () => ({ AiPanel: () => null }));
 vi.mock("./charts", () => ({ ArcGauge: () => null, Funnel: () => null, StackedBars: () => null }));
 const orgState = vi.hoisted(() => ({ value: {} as { data?: { organizations: unknown[] } } }));
-vi.mock("../lib/workspaceApi", () => ({ useWorkspaceResource: () => orgState.value, workspaceRequest: vi.fn() }));
+vi.mock("../lib/workspaceApi", () => ({ useWorkspaceResource: (_token: string, path: string | null) => path === "/operations/company-feed" ? {data:{events:[],tasks:[],threads:[],updates:[]}} : orgState.value, workspaceRequest: vi.fn() }));
 
 import {
-  ClientMessagesEmpty,
   canReviewSupplierQuotes,
   defaultQuoteIntakeId,
   EventTaskList,
@@ -127,11 +126,12 @@ describe("EventTaskList", () => {
   });
 });
 
-describe("client messages", () => {
-  it("shows that messaging is not connected", () => {
-    const html = renderToStaticMarkup(<ClientMessagesEmpty isArabic={false} />);
-    expect(html).toContain("No client messages");
-    expect(html).toContain("Client messaging is not connected");
+describe("company messaging and task schedule", () => {
+  it("renders the real event feed in both tabs and a rehearsal notice in demo mode", () => {
+    expect(renderSila({initialTab:"reports"})).toContain("No company messages yet");
+    expect(renderSila({initialTab:"delegation"})).toContain("No company-submitted tasks yet");
+    expect(renderSila({initialTab:"reports",isDemoMode:true})).toContain("Rehearsal mode");
+    expect(renderSila({initialTab:"delegation",isDemoMode:true})).toContain("Rehearsal mode");
   });
 });
 
