@@ -457,6 +457,9 @@ router.put(
       }),
       "Task not found"
     );
+    if (req.user!.role === Role.ORGANIZER) {
+      await assertCanMutateEventId(req.user!, existingTask.eventId);
+    }
 
     const task = await prisma.task.update({
       where: { id: existingTask.id },

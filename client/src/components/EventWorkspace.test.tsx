@@ -2,13 +2,13 @@ import { expect,it,vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { testEvent } from '../lib/workspaceWorkflow.test';
 const state=vi.hoisted(()=>({ approved:false, plans:[] as unknown[], eventError:'' }));
-vi.mock('../lib/workspaceApi',()=>({useWorkspaceResource: (_token:string,path:string)=>path.endsWith('/updates')?{data:{updates:[]}}:path.endsWith('/plans')?{data:{plans:state.plans}}:state.eventError?{error:state.eventError}:{data:{event:{...testEvent,planApproved:state.approved}}},workspaceRequest:vi.fn()}));
+vi.mock('../lib/workspaceApi',()=>({useWorkspaceResource: (_token:string,path:string)=>path.endsWith('/schedule-tasks')?{data:{tasks:[],messages:[],updates:[],canEdit:true,canCreateTask:true,canSendUpdate:true}}:path.endsWith('/updates')?{data:{updates:[]}}:path.endsWith('/plans')?{data:{plans:state.plans}}:state.eventError?{error:state.eventError}:{data:{event:{...testEvent,planApproved:state.approved}}},workspaceRequest:vi.fn()}));
 import { EventWorkspace, approvalBridgeActive, displayedEvent, type ApprovalBridge } from './EventWorkspace';
 import { tabUnlocked, workspaceTabs } from '../lib/workspaceWorkflow';
 const draft={id:'plan_new',version:1,status:'DRAFT',source:'DETERMINISTIC_ADVISORY',advisory:true,sourceLabel:'',summary:'Synthetic advisory',content:{logistics:['Arrivals'],hotelDistribution:{totalRooms:14},vehicleRequirements:{total:5},teamRequirements:[{subteam:'AIRPORT',minimumPeople:1}],scopeOfWork:['Arrivals']},generatedBy:{id:'u',name:'Synthetic'},approvedBy:null,approvedAt:null,createdAt:'2026-10-20T00:00:00Z'};
 it('renders the locked event workspace and accessible bilingual plan guidance',()=>{
  state.approved=false;state.plans=[];const html=renderToStaticMarkup(<EventWorkspace token="synthetic-token" eventId="evt_test" isArabic={false}/>);
- expect(html).toContain('Synthetic summit');expect(html).toContain('Approve the plan to unlock'); expect(html.match(/disabled=""/g)?.length).toBeGreaterThanOrEqual(5);
+ expect(html).toContain('Synthetic summit');expect(html).toContain('Add event/activity task to schedule');expect(html).toContain('Approve the plan to unlock'); expect(html.match(/disabled=""/g)?.length).toBeGreaterThanOrEqual(5);
  const ar=renderToStaticMarkup(<EventWorkspace token="synthetic-token" eventId="evt_test" isArabic/>);expect(ar).toContain('صندوق البريد');expect(ar).toContain('اعتمد الخطة');
 });
 it('uses persisted approval to enable operational navigation',()=>{

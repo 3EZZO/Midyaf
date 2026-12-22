@@ -110,10 +110,11 @@ export function useNewEventRequest(sessionKey: string | null | undefined) {
  * @param showNewEventButton False when the parent's hero already carries the
  *   action, so the page offers it once; the role explanation still shows here.
  * @param onEventsChanged Called after a create or refresh so parent summaries reload.
+ * @param onSelectedEventChange Reports the open event, or null in the event list or setup form.
  */
-export function OrganizerWorkspace({ session, isArabic, newEventRequest = 0, onNewEventRequestTaken, showNewEventButton = true, onEventsChanged }: { session?: Session | null; isArabic: boolean; newEventRequest?: number; onNewEventRequestTaken?: (id: number) => void; showNewEventButton?: boolean; onEventsChanged?: () => void }) {
+export function OrganizerWorkspace({ session, isArabic, newEventRequest = 0, onNewEventRequestTaken, showNewEventButton = true, onEventsChanged, onSelectedEventChange, isDemoMode = false }: { session?: Session | null; isArabic: boolean; newEventRequest?: number; onNewEventRequestTaken?: (id: number) => void; showNewEventButton?: boolean; onEventsChanged?: () => void; onSelectedEventChange?: (eventId: string | null) => void; isDemoMode?: boolean }) {
   if (!session) return <p>{isArabic ? "سجل الدخول لعرض فعاليات المؤسسة" : "Sign in to view organization events"}</p>;
-  return <div className="space-y-4"><OrganizerContent key={session.accessToken} token={session.accessToken} isArabic={isArabic} isSuperAdmin={session.user.role === "SUPER_ADMIN"} currentUserId={session.user.id} newEventRequest={newEventRequest} onNewEventRequestTaken={onNewEventRequestTaken} showNewEventButton={showNewEventButton} onEventsChanged={onEventsChanged} /></div>;
+  return <div className="space-y-4"><OrganizerContent key={session.accessToken} token={session.accessToken} isArabic={isArabic} isSuperAdmin={session.user.role === "SUPER_ADMIN"} currentUserId={session.user.id} newEventRequest={newEventRequest} onNewEventRequestTaken={onNewEventRequestTaken} showNewEventButton={showNewEventButton} onEventsChanged={onEventsChanged} onSelectedEventChange={onSelectedEventChange} isDemoMode={isDemoMode} /></div>;
 }
 
 /** The new-event action. Disabled (never a forbidden form) while access is unknown or missing. */
@@ -206,7 +207,7 @@ function focusAnchor(target: "form" | "access-note") {
   field?.focus({ preventScroll: true });
 }
 
-function OrganizerContent({ token, isArabic: ar, isSuperAdmin = false, currentUserId, newEventRequest, onNewEventRequestTaken, showNewEventButton, onEventsChanged }: { token: string; isArabic: boolean; isSuperAdmin?: boolean; currentUserId?: string; newEventRequest: number; onNewEventRequestTaken?: (id: number) => void; showNewEventButton: boolean; onEventsChanged?: () => void }) {
+function OrganizerContent({ token, isArabic: ar, isSuperAdmin = false, currentUserId, newEventRequest, onNewEventRequestTaken, showNewEventButton, onEventsChanged, onSelectedEventChange, isDemoMode }: { token: string; isArabic: boolean; isSuperAdmin?: boolean; currentUserId?: string; newEventRequest: number; onNewEventRequestTaken?: (id: number) => void; showNewEventButton: boolean; onEventsChanged?: () => void; onSelectedEventChange?: (eventId: string | null) => void; isDemoMode: boolean }) {
   const [revision, setRevision] = useState(0); const [selected, select] = useState<string | null>(null);
   const refresh = (next: (n: number) => number) => { setRevision(next); onEventsChanged?.(); };
   const [landing, setLanding] = useState<WorkspaceLanding | undefined>(undefined);
@@ -226,6 +227,10 @@ function OrganizerContent({ token, isArabic: ar, isSuperAdmin = false, currentUs
   const selectedEvent = allEvents.find(e => e.id === selected);
   const managesAny = orgs.data?.organizations.some(o => canManageMembers(o, isSuperAdmin)) ?? false;
   const grouped = categorizeEvents(companyEvents);
+
+  useEffect(() => {
+    onSelectedEventChange?.(selected);
+  }, [selected, onSelectedEventChange]);
 
   // A parent shortcut hands over a one-shot request: take it (it is then held
   // here, also while access is loading) and acknowledge it, so the parent
@@ -267,7 +272,7 @@ function OrganizerContent({ token, isArabic: ar, isSuperAdmin = false, currentUs
   // the form shows (and focuses) its notice above it.
   if (selected) return <div className="space-y-4" dir={ar ? "rtl" : "ltr"}>
     <SelectedEventHeader isArabic={ar} eventName={selectedEvent ? localizeDemoText(selectedEvent.name, ar) : undefined} notice={notice} noticeMessage={notice === "error" ? orgs.error : undefined} waiting={wantsNewEvent && entry === "loading"} onBack={() => { openEvent(null); refresh(n => n + 1); }} onDismissNotice={() => setNotice(null)} />
-    <EventWorkspace key={`${readJwtSubject(token)}:${selected}`} token={token} eventId={selected} isArabic={ar} landing={landing} />
+    <EventWorkspace key={`${readJwtSubject(token)}:${selected}`} token={token} eventId={selected} isArabic={ar} landing={landing} isDemoMode={isDemoMode} />
   </div>;
 
   return <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>

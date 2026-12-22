@@ -1,3 +1,4 @@
+import { CompanyScheduleManager } from "./CompanyScheduleManager";
 import { Suspense, lazy, useEffect, useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { WorkspaceEventDto } from "@shared/overhaul";
@@ -44,7 +45,7 @@ export function displayedEvent(bridge: ApprovalBridge | null, scope: string, rev
  * once so the operational tabs open in place while the refetch is in flight.
  * The event stays mounted while it reloads, so the plan view keeps its state.
  */
- export function EventWorkspace({ landing, ...props }: WorkspaceProps & { landing?: WorkspaceLanding }) {
+ export function EventWorkspace({ landing, isDemoMode = false, ...props }: WorkspaceProps & { landing?: WorkspaceLanding; isDemoMode?: boolean }) {
   const {token,eventId,isArabic: ar} = props; const [revision,refresh] = useState(0); const [tab,setTab] = useState<WorkspaceTab>(landing?.tab ?? 'overview'); const [error,setError] = useState(''); const [notice,setNotice] = useState(''); const [busy,setBusy] = useState(false);
   const [bridge,setBridge] = useState<ApprovalBridge | null>(null); const [justApproved,setJustApproved] = useState(false);
   const navId = `event-tabs-${useId().replace(/:/g, "")}`;
@@ -87,6 +88,7 @@ export function displayedEvent(bridge: ApprovalBridge | null, scope: string, rev
      {([['startAt',ar ? 'البداية' : 'Start'],['endAt',ar ? 'النهاية' : 'End'],['arrivalStartAt',ar ? 'بداية الوصول' : 'Arrivals from'],['departureEndAt',ar ? 'نهاية المغادرة' : 'Departures until']] as const).map(([name,label]) => <label key={name}>{label} (UTC+03:00)<input name={name} type="datetime-local" defaultValue={event[name] ? new Date(new Date(event[name]!).getTime()+3*3600000).toISOString().slice(0,16) : ''} className={workspaceInput}/></label>)}
      <button disabled={busy} className={workspaceButton}>{ar ? 'حفظ وإشعار الموردين' : 'Save & notify vendors'}</button></fieldset>
    </form><div className="mt-4 flex flex-wrap gap-3">{event.planApproved && event.access.permissions.includes('EDIT') && !event.access.support && event.operationalStatus !== 'COMPLETED' && <button className={workspaceButton} disabled={busy} onClick={() => void action('/status',{operationalStatus: event.operationalStatus === 'PLANNING' ? 'ACTIVE' : 'COMPLETED'})}>{event.operationalStatus === 'PLANNING' ? (ar ? 'تفعيل الفعالية' : 'Activate event') : (ar ? 'إكمال الفعالية' : 'Complete event')}</button>}{event.planApproved && !event.contractSigned && ['OWNER','ADMIN'].includes(event.access.organizationRole ?? '') && <form onSubmit={e => {e.preventDefault(); const f = new FormData(e.currentTarget); void action('/contract/sign',{confirm:true,reference:f.get('reference')});}} className="flex flex-wrap gap-2"><input required name="reference" aria-label={ar ? 'مرجع العقد الموقع' : 'Signed contract reference'} placeholder={ar ? 'مرجع العقد الموقع' : 'Signed contract reference'} className={workspaceInput}/><label><input type="checkbox" required/> {ar ? 'أؤكد توقيع العقد فعلياً وقفل النطاق' : 'I confirm the contract is signed and scope will lock'}</label><button disabled={busy} className={workspaceButton}>{ar ? 'تسجيل التوقيع' : 'Record signature'}</button></form>}</div></Section>
+   <CompanyScheduleManager token={token} eventId={event.id} events={[event]} isArabic={ar} isDemoMode={isDemoMode}/>
    <Section id="section-event-updates" title={ar ? 'آخر المستجدات' : 'Latest updates'} isArabic={ar}>{updates.error && <p role="alert">{updates.error}</p>}<ul className="space-y-2">{updates.data?.updates.map(update => <li key={update.id} className="rounded border border-hairline p-3"><strong>{update.actor}</strong> · {update.action.replace('workspace.','').replaceAll('.',' ')}<time className="block text-xs text-ink-muted">{new Date(update.at).toLocaleString(ar ? 'ar-SA' : 'en-GB')}</time></li>)}</ul>{updates.data?.updates.length === 0 && <p>{ar ? 'لا مستجدات بعد' : 'No updates yet'}</p>}</Section></>}
   {tab === 'plan' && <EventPlanEditor {...props} event={event} onChange={() => refresh(n => n+1)} onApproved={approved} initialError={landing?.planError ?? null} initialManual={landing?.manual ?? false}/>}
   {tabUnlocked(event,tab) && (tab === 'permissions' || tab === 'teams') && <EventTeams {...props} event={event}/>}

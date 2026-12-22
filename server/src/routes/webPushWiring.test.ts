@@ -468,6 +468,7 @@ describe("Web Push post-commit wiring, tags, and lock-screen privacy", () => {
 
     // Push-wired notification writers:
     const pushWired = [
+      "routes/companySchedule.ts",
       "routes/messages.ts",
       "routes/tasks.ts",
       "routes/workspaceDispatch.ts",
